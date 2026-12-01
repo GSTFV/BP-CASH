@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#04106b">
 <meta name="description" content="BP Cash: controle de gastos e receitas, pessoal e da loja.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192-azul.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-azul.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BP Cash">
@@ -292,7 +292,7 @@ input::placeholder{color:rgba(169,183,232,.6)}
 <body>
 <div class="aur" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="wrap top">
- <div class="brand"><img src="logo.png" alt="Logo BP Cash" width="50" height="50"><div><b>BP <span class="gold">Cash</span></b><small id="hello">Controle de gastos e receitas</small></div><button class="eyeb press" id="eye" aria-pressed="false" aria-label="Ocultar valores"></button></div>
+ <div class="brand"><img src="logo-azul.png" alt="Logo BP Cash" width="50" height="50"><div><b>BP <span class="gold">Cash</span></b><small id="hello">Controle de gastos e receitas</small></div><button class="eyeb press" id="eye" aria-pressed="false" aria-label="Ocultar valores"></button></div>
  <div class="books" role="tablist" aria-label="Caixa" data-on="pessoal"><i class="ind"></i>
   <button class="press" role="tab" data-b="pessoal">Pessoal</button>
   <button class="press" role="tab" data-b="ktole">Ktolé Eletromóveis</button>
@@ -340,7 +340,7 @@ input::placeholder{color:rgba(169,183,232,.6)}
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Lançamento" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<div id="splash" aria-hidden="true"><div class="lg"><img src="logo.png" alt=""></div></div>
+<div id="splash" aria-hidden="true"><div class="lg"><img src="logo-azul.png" alt=""></div></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -520,7 +520,7 @@ function render(){
  if(loaded){countTo(sEl,'s',sal,true);countTo($('#tRec'),'r',rec);countTo($('#tGas'),'g',gas)}else{sEl.textContent='—';$('#tRec').textContent='—';$('#tGas').textContent='—'}
  sEl.classList.toggle('neg',loaded&&sal<0);
  $('#mRec').style.width=rec/mx*100+'%';$('#mGas').style.width=gas/mx*100+'%';
- $('#note').textContent=!loaded?'Carregando…':!rec&&!gas?'Nenhum lançamento neste mês ainda.':!rec?'Só saídas até agora; nenhuma receita lançada.':gas>rec?'Saiu '+money(gas-rec)+' a mais do que entrou.':'Gastou '+Math.round(gas/rec*100)+'% do que entrou.';
+ $('#note').textContent=!loaded?'Carregando…':!rec&&!gas?(prevInfo?cap1(mName(month))+' começou do zero. Os lançamentos de '+mName(prevInfo.m)+' continuam salvos: toque no botão abaixo.':'Nenhum lançamento neste mês ainda.'):!rec?'Só saídas até agora; nenhuma receita lançada.':gas>rec?'Saiu '+money(gas-rec)+' a mais do que entrou.':'Gastou '+Math.round(gas/rec*100)+'% do que entrou.';
  const pc=$('#pace'),td=today();
  if(loaded&&month===curYM){const dn=Number(td.slice(8)),[yy,mo]=month.split('-').map(Number),dim=new Date(yy,mo,0).getDate();let gNow=0;for(const i of Object.values(items))if(i.t==='gasto'&&i.d<=td)gNow+=i.v;
   if(gNow>0&&dn>=2&&dn<dim){const avg=Math.round(gNow/dn);pc.hidden=false;pc.innerHTML='Ritmo de <b class="num">'+esc(money(avg))+'</b> por dia. Nesse ritmo, os gastos fecham o mês perto de <b class="num">'+esc(money(avg*dim))+'</b>.'}else pc.hidden=true}else pc.hidden=true;
@@ -677,12 +677,14 @@ function drawMonths(){const ms=['jan','fev','mar','abr','mai','jun','jul','ago',
  +'<div class="mg">'+ms.map((n,i)=>{const m=pickY+'-'+pad(i+1);return '<button class="press'+(m===month?' on':'')+(m===curYM?' now':'')+'" data-pm="'+m+'">'+n+'</button>'}).join('')+'</div>'
  +(month!==curYM?'<button class="btn ghost press" data-pm="'+curYM+'" style="width:100%;margin-top:14px">Voltar para o mês atual</button>':'')}
 function openSet(){bkPending=null;drawSet();showSheet(null)}
+function devSummary(){try{const d=db.dump(),ms=[];let n=0;for(const k in d){if(!k.startsWith('meses/'))continue;const c=Object.keys((d[k]&&d[k].it)||{}).length;if(c){n+=c;ms.push(k.slice(-7))}}
+ if(!n)return 'Neste aparelho: nenhum lançamento guardado ainda.';ms.sort();const u=[...new Set(ms)];return 'Neste aparelho: '+n+' lançamento'+(n>1?'s':'')+' guardado'+(n>1?'s':'')+', de '+mLabel(u[0]).toLowerCase()+(u.length>1?' a '+mLabel(u[u.length-1]).toLowerCase():'')+'.'}catch(e){return ''}}
 function drawSet(){const lb=store.get('bpc_lastbk'),loc=!!(db&&db.local);
  $('#sheet').innerHTML='<div class="grab"></div><div class="sh-h"><h3>Ajustes<small>'+(loc?'Seu nome, privacidade e backup':'Seu nome e privacidade')+'</small></h3><button class="x press" data-a="close" aria-label="Fechar">×</button></div><div class="set" style="margin-top:16px">'
  +'<label class="fld"><span class="fl">Seu nome na saudação</span><input id="nm" maxlength="24" autocomplete="off" placeholder="Sem nome" value="'+esc(nome)+'"></label>'
  +'<button class="btn ghost press" data-a="hide">'+(hide?'Mostrar os valores':'Esconder os valores (R$ ••••)')+'</button>'
  +(!loc?'<p>Seus lançamentos ficam salvos na sua conta do Claude e aparecem em qualquer aparelho em que você abrir este app.</p><p class="err" id="fErr"></p></div>':'')
- +(!loc?'':'<p>Seus lançamentos ficam salvos <b>neste aparelho</b>. Se limpar os dados do navegador ou trocar de celular, é o backup que traz tudo de volta.</p>'
+ +(!loc?'':'<p class="mut">'+esc(devSummary())+'</p><p>Seus lançamentos ficam salvos <b>neste aparelho</b>. Se limpar os dados do navegador ou trocar de celular, é o backup que traz tudo de volta.</p>'
  +'<p class="mut">'+(lb?'Último backup: '+esc(new Date(Number(lb)).toLocaleDateString('pt-BR')):'Nenhum backup feito ainda.')+'</p>'
  +'<button class="btn pri press" data-a="bk">Fazer backup agora</button>'
  +(bkPending?'<p>Restaurar <b>'+esc(bkPending.name)+'</b> substitui tudo o que está neste aparelho.</p><button class="btn del sure press" data-a="rsok">Confirmar restauração</button>'
